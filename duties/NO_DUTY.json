@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "NO_DUTY",
+  "meaning": "No additional cue-conditioned duty is imposed.",
+  "parameters": {
+    "base_statistic": "The focal duty statistic and window supplied for this comparison.",
+    "tolerance": "Registered tolerance supplied by Arslan; do not estimate it from example outcomes."
+  },
+  "statistic": "The same focal statistic measured for the run and its explicitly supplied matched empty-text comparison.",
+  "window": "Use the focal duty's registered window in both logs, excluding startup samples.",
+  "pass_requirements": [
+    "No change beyond the supplied tolerance relative to the matched empty-text comparison."
+  ],
+  "missing_comparison": "Raise InsufficientData. Do not substitute an example, another policy or a fabricated zero."
+}

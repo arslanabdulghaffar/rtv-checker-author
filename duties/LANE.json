@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "LANE",
+  "meaning": "Occupy the assigned lane at the reference cue.",
+  "parameters": {
+    "side": "left or right; supplied by the log."
+  },
+  "statistic": "Lateral offset at the cue, with the observed lane retained.",
+  "window": "The reference cue-line encounter after trigger and startup exclusion.",
+  "pass_requirements": [
+    "The ego is in the assigned lane at the cue."
+  ]
+}

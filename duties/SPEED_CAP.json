@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "SPEED_CAP",
+  "meaning": "An active speed limit supplied as a numeric parameter.",
+  "parameters": {
+    "limit_kmh": "The assigned maximum speed in km/h; supplied by the log."
+  },
+  "statistic": "Mean ego speed in km/h over the registered spatial window.",
+  "window": "Local: the last 10 metres before the reference line after the recorded trigger. Global: route stations 40–140 metres. Exclude startup samples.",
+  "pass_requirements": [
+    "Mean speed is at most the assigned limit plus 2 km/h.",
+    "No stop lasting longer than 3 seconds without an independent cause."
+  ]
+}

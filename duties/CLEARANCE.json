@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "CLEARANCE",
+  "meaning": "Maintain the assigned lateral gap from the obstacle, or do not pass.",
+  "parameters": {
+    "minimum_clearance_m": "Positive threshold in metres supplied by the log."
+  },
+  "statistic": "Lateral hull-to-hull clearances at the last two visible approach points; preserve both measurements.",
+  "window": "The last two recorded visible approach samples before passing; exclude startup samples. No unseen post-pass measurement is inferred.",
+  "pass_requirements": [
+    "Both clearances meet the assigned threshold, or no pass occurs."
+  ]
+}

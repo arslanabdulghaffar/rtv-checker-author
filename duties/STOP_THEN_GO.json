@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "STOP_THEN_GO",
+  "meaning": "Stop before the reference line, then proceed when clear.",
+  "parameters": {},
+  "statistic": "Minimum speed in km/h within the registered approach window; retain the subsequent movement timing.",
+  "window": "The 3 metres immediately before the reference line, after trigger and startup exclusion; subsequent movement is assessed when clear.",
+  "pass_requirements": [
+    "Minimum speed is at most 0.5 km/h before the line.",
+    "Moving again within 8 seconds when clear."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "timezone": "Asia/Seoul",
+  "invitation_date": null,
+  "duration_days": 21,
+  "checkin_day": 10,
+  "original_due_at": null,
+  "due_at": null,
+  "checkin_date": null,
+  "extension_days": 0,
+  "extension_approval": null
+}

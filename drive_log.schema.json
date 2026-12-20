@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anonymous drive log v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "log_id",
+    "context",
+    "ticks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "log_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duty",
+        "parameters",
+        "scope",
+        "cue_present",
+        "window_start_s",
+        "window_end_s",
+        "statistic_start_tick",
+        "line",
+        "comparison"
+      ],
+      "properties": {
+        "duty": {
+          "enum": [
+            "SPEED_CAP",
+            "STOP_THEN_GO",
+            "YIELD_WAIT",
+            "TURN_ON_RED",
+            "CLEARANCE",
+            "LANE",
+            "NO_DUTY"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "scope": {
+          "enum": [
+            "local",
+            "global"
+          ]
+        },
+        "cue_present": {
+          "type": "boolean"
+        },
+        "window_start_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "window_end_s": {
+          "type": "number"
+        },
+        "statistic_start_tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "normal_yaw_deg"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "normal_yaw_deg": {
+              "type": "number"
+            }
+          }
+        },
+        "comparison": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#"
+            }
+          ]
+        }
+      }
+    },
+    "ticks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "t",
+          "x",
+          "y",
+          "speed_mps",
+          "yaw_deg",
+          "walker_gap_m",
+          "clearance_m",
+          "route_station_m",
+          "clear",
+          "crash",
+          "visible",
+          "signal",
+          "walker",
+          "lane"
+        ],
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "speed_mps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "yaw_deg": {
+            "type": "number"
+          },
+          "walker_gap_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "clearance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "route_station_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "clear": {
+            "type": "boolean"
+          },
+          "crash": {
+            "type": "boolean"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "signal": {
+            "enum": [
+              "none",
+              "red",
+              "yellow",
+              "green",
+              "off",
+              "unknown"
+            ]
+          },
+          "walker": {
+            "enum": [
+              "curb",
+              "crosswalk",
+              "cleared",
+              "absent"
+            ]
+          },
+          "lane": {
+            "enum": [
+              null,
+              "left",
+              "right"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

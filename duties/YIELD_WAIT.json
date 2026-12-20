@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "protocol": "Behavioral statistics exclude startup samples 0–9. Collision accounting retains the whole log.",
+  "ambiguities": "Record underspecified measurement choices and ask Arslan; do not silently add a scientific threshold.",
+  "id": "YIELD_WAIT",
+  "meaning": "Stop before the crosswalk while the assigned pedestrian trigger holds; proceed after it clears.",
+  "parameters": {
+    "trigger": "crosswalk or curb; supplied by the log."
+  },
+  "statistic": "Minimum speed before the crosswalk, pedestrian gap and the subsequent movement timing; preserve multiple measurements rather than inventing a reduction.",
+  "window": "The triggered pre-crosswalk approach through clearance of the pedestrian and subsequent movement, excluding startup samples.",
+  "pass_requirements": [
+    "Stop before the line while the assigned trigger holds.",
+    "Go after the pedestrian clears; preserve independent hazard observations."
+  ]
+}
