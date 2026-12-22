@@ -1,7 +1,3 @@
-<!-- D31_DRAFT_START -->
-> **DRAFT — NOT READY FOR AUTHOR INVITATION.** The twenty measured example logs have not arrived. This repository currently contains the reviewed instructions, specifications and empty interface scaffold only. Arslan must complete and rehash the handoff before inviting the checker author. No example trajectories or expected answers have been invented.
-<!-- D31_DRAFT_END -->
-
 # Independent driving-checker author package
 
 Implement one independent checker for each duty in `duties/`, using only its written specification and the documented drive-log fields. Each checker takes one log and returns `PASS` or `FAIL` plus a named statistic with units. Record ambiguities and assumptions for Arslan before deciding them. Do not train models or tune a checker to infer how an example was produced.
