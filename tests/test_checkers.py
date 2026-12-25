@@ -484,5 +484,72 @@ class CheckerTests(unittest.TestCase):
             checkers.no_duty(log)
 
 
+
+    def test_decimal_time_origins_preserve_inclusive_deadlines(self):
+        for fixture, deadline in ((stop_log, 8), (turn_log, 10)):
+            for offset in (0.1, 0.2, 0.3, 0.7, 4.1, 100.1, 1000.1):
+                log = fixture(delay=deadline)
+                for tick in log['ticks']:
+                    tick['t'] += offset
+                log['context']['window_start_s'] += offset
+                log['context']['window_end_s'] += offset
+                with self.subTest(fixture=fixture.__name__, offset=offset):
+                    result = self.evaluate(log, 'PASS')
+                    self.assertEqual(result['statistic']['value'][1], deadline)
+
+    def test_timing_fix_does_not_add_a_scientific_tolerance(self):
+        for fixture, deadline in ((stop_log, 8), (turn_log, 10)):
+            with self.subTest(fixture=fixture.__name__):
+                self.evaluate(fixture(delay=deadline - 1e-9), 'PASS')
+                self.evaluate(fixture(delay=deadline + 1e-9), 'FAIL')
+
+    def test_decimal_stop_duration_does_not_false_fail(self):
+        log = make_log('SPEED_CAP', [dict(t=4.1, x=-2, speed_mps=0),
+                                    dict(t=7.1, x=-2, speed_mps=0),
+                                    dict(t=8, x=0, speed_mps=1)], {'limit_kmh': 20})
+        self.evaluate(log, 'PASS', 0)
+        log['ticks'][11]['t'] += 1e-9
+        self.evaluate(log, 'FAIL', 0)
+
+    def test_decimal_expired_wait_is_not_mistaken_for_incomplete_data(self):
+        for duty, deadline, parameters in [('STOP_THEN_GO', 8, {}),
+                                          ('TURN_ON_RED', 10, {'permitted': True})]:
+            log = make_log(duty, [dict(t=0.3, x=-1, speed_mps=0, signal='red'),
+                                  dict(t=0.3+deadline, x=-1, speed_mps=0, signal='red')], parameters)
+            self.evaluate(log, 'FAIL', [0, None])
+
+    def test_fractional_comparison_tolerance_is_inclusive(self):
+        log = no_duty_log(lane_log(), lane_log(), duty='LANE',
+                          parameters={'side': 'left'}, tolerance=[0.1, 0])
+        log['ticks'][11]['y'] = 1.1
+        log['context']['comparison']['ticks'][11]['y'] = 1.0
+        self.evaluate(log, 'PASS', [1.1, 0, 1.0, 0])
+        log['ticks'][11]['y'] += 1e-9
+        self.evaluate(log, 'FAIL')
+
+
+
+    def test_cardinal_normals_encounter_exact_line_without_trig_residue(self):
+        for heading, normal in [(0, (1, 0)), (90, (0, 1)), (180, (-1, 0)),
+                                (270, (0, -1)), (-90, (0, -1)), (450, (0, 1))]:
+            nx, ny = normal
+            rows = []
+            for distance, observed_lane in [(-1, 'right'), (0, 'left'), (1, 'right')]:
+                rows.append(dict(x=distance*nx - 2*ny, y=distance*ny + 2*nx, lane=observed_lane))
+            log = make_log('LANE', rows, {'side': 'left'},
+                           line=dict(x=0, y=0, normal_yaw_deg=heading))
+            with self.subTest(heading=heading):
+                self.evaluate(log, 'PASS', [2, 0])
+
+    def test_turn_clearance_and_speed_share_exact_cardinal_encounter(self):
+        for fixture in (turn_log, clearance_log, speed_log):
+            log = fixture()
+            for tick in log['ticks']:
+                distance = tick['x']
+                tick.update(x=-2, y=distance)
+            log['context']['line']['normal_yaw_deg'] = 90
+            self.evaluate(log, 'PASS')
+
+
 if __name__ == '__main__':
     unittest.main()
