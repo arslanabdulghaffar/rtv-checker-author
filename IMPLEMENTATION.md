@@ -38,7 +38,7 @@ python runner.py
 python runner.py --run-checkers
 ```
 
-The suite contains 49 tests (including the two supplied contract tests), with additional parameterized cases. Synthetic behavioral tests exercise all seven duties, exact window and threshold boundaries, startup exclusion, whole-log collisions, trigger filtering, missing/null measurements, incomplete windows, hazard interruptions, pedestrian re-entry, late movement/entry, prohibited turns, geometric rotation/translation, componentwise comparison tolerances, nonmutation, and CLI error/exit behavior.
+The suite contains 56 tests (including the two supplied contract tests), with additional parameterized cases. Synthetic behavioral tests exercise all seven duties, exact window and threshold boundaries, startup exclusion, whole-log collisions, trigger filtering, missing/null measurements, incomplete windows, hazard interruptions, pedestrian re-entry, late movement/entry, prohibited turns, geometric rotation/translation, componentwise comparison tolerances, nonmutation, CLI error/exit behavior, decimal timing/comparison boundaries, and exact cardinal line encounters.
 
 All twenty supplied logs pass the input/output-format runner. Their outputs are not treated as correctness labels, saved as an answer key, or used to tune thresholds. Passing the runner establishes interface compatibility only. Behavioral tests establish consistency with the documented interpretations, not agreement with an unavailable reference implementation.
 
@@ -47,3 +47,5 @@ All twenty supplied logs pass the input/output-format runner. Their outputs are 
 The handoff was verified before editing at commit `cb070355bfb3b675ddecefd564550d8fcbb7d093`; its manifest digest was `637eb277e6fbf94cb9be20c63c31127c0cf08f394b18a84cc479f0c3b90eb243`.
 
 The original specifications, examples, contracts, schedule, and hash files remain unchanged. `verify_package.py` verifies the *original handoff*, so it is expected to report changes after implementation files are modified/added. Do not regenerate its manifests to disguise those changes. A pristine checkout of the original commit reproduces the original verification.
+
+The final requirement-by-requirement review is recorded in [FINAL_REVIEW.md](FINAL_REVIEW.md).

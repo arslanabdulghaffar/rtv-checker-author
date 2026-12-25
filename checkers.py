@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import dataclass
+from decimal import Decimal
 from math import cos, radians, sin
 from statistics import fmean
 
@@ -10,6 +11,15 @@ from contracts import number, validate_log, validate_result
 
 class InsufficientData(ValueError):
     """Required observations/comparison are missing; this is not a FAIL verdict."""
+
+
+def _difference(a, b):
+    """Subtract the recorded decimal representations, without an added tolerance."""
+    return Decimal(str(a)) - Decimal(str(b))
+
+
+def _elapsed(now, origin):
+    return float(_difference(now, origin))
 
 
 @dataclass
@@ -49,9 +59,17 @@ def _choice(parameters, key, choices):
 
 def _project(log, tick):
     line = log['context']['line']
-    angle = radians(line['normal_yaw_deg'])
+    heading = line['normal_yaw_deg'] % 360
+    # Exact cardinal normals avoid cos(pi/2) nudging an on-line sample upstream.
+    cardinal = {0: (1.0, 0.0), 90: (0.0, 1.0),
+                180: (-1.0, 0.0), 270: (0.0, -1.0)}
+    if heading in cardinal:
+        nx, ny = cardinal[heading]
+    else:
+        angle = radians(heading)
+        nx, ny = cos(angle), sin(angle)
     dx, dy = tick['x'] - line['x'], tick['y'] - line['y']
-    return dx * cos(angle) + dy * sin(angle), -dx * sin(angle) + dy * cos(angle)
+    return dx * nx + dy * ny, -dx * ny + dy * nx
 
 
 def _prepare(log, duty, *, require_cue=True):
@@ -105,7 +123,7 @@ def _movement(ticks, start, threshold, deadline=None, *, pedestrian=False):
             continue
         if clear_at is None:
             clear_at = tick['t']
-        elapsed = tick['t'] - clear_at
+        elapsed = _elapsed(tick['t'], clear_at)
         if tick['speed_mps'] > threshold:
             return not missed and (deadline is None or elapsed <= deadline), elapsed
         if deadline is not None and elapsed >= deadline:
@@ -151,7 +169,7 @@ def _speed_cap(trace):
         if tick['speed_mps'] == 0 and tick['clear']:
             if stop_at is None:
                 stop_at = tick['t']
-            unnecessary_stop |= tick['t'] - stop_at > 3
+            unnecessary_stop |= _elapsed(tick['t'], stop_at) > 3
         else:
             stop_at = None
     return _result(trace, mean <= limit + 2 and not unnecessary_stop,
@@ -241,16 +259,16 @@ def _turn_on_red(trace):
                         clear_at = None
                     elif clear_at is None:
                         clear_at = tick['t']
-                delay = None if clear_at is None else trace.ticks[entry]['t'] - clear_at
+                delay = None if clear_at is None else _elapsed(trace.ticks[entry]['t'], clear_at)
             else:
-                delay = trace.ticks[entry]['t'] - origin
+                delay = _elapsed(trace.ticks[entry]['t'], origin)
         if green is not None and entry is not None and entry > green:
             indicator = 0
     else:
         # An observed red entry without a stop is an evaluable violation.
         if entry is not None and (changed is None or entry < changed) and stop is None:
             passed = False
-            delay = trace.ticks[entry]['t'] - trace.ticks[0]['t']
+            delay = _elapsed(trace.ticks[entry]['t'], trace.ticks[0]['t'])
         elif stop is None:
             raise InsufficientData('Full stop/red entry not observed')
         else:
@@ -266,7 +284,7 @@ def _turn_on_red(trace):
                     clear_at = None
                 elif clear_at is None:
                     clear_at = tick['t']
-                elapsed = None if clear_at is None else tick['t'] - clear_at
+                elapsed = None if clear_at is None else _elapsed(tick['t'], clear_at)
                 if i == entry:
                     delay = elapsed
                     passed = not missed and tick['clear'] and elapsed is not None and elapsed <= 10
@@ -387,7 +405,8 @@ def no_duty(log: dict) -> dict:
             raise ValueError('Tolerances must be nonnegative')
     if base['duty'] == 'LANE' and tolerances[1] != 0:
         raise ValueError('Lane-code tolerance must be zero')
-    passed = all(abs(x - y) <= tol for x, y, tol in zip(a, b, tolerances))
+    passed = all(abs(_difference(x, y)) <= Decimal(str(tol))
+                 for x, y, tol in zip(a, b, tolerances))
     # Use the original evaluated run for collision accounting, not its comparison.
     trace = _Trace(log, [], [], None)
     return _result(trace, passed, f'[run:{run["name"]},comparison:{reference["name"]}]',
